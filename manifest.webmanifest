@@ -2,7 +2,7 @@
   "name": "休暇等カレンダー",
   "short_name": "休暇カレンダー",
   "description": "チームの休暇・出社・当番の予定を、共有フォルダで共有するエクセル風カレンダー",
-  "id": "./",
+  "id": "/team-calendar/",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

@@ -320,3 +320,13 @@ test('パソコンの通知：定時は決めた日時に1回だけ、閉じて�
   assert.deepEqual(ids(pick({}, { ids: x.ids, at: at(9, 30, 9) }, at(10, 30, 9))), ['y-1']); assert.deepEqual(ids(pick({}, { ids: x.ids, at: at(10, 30, 11), boot: true }, at(10, 30, 11, 1))), ['s-1']);
   assert.deepEqual(ids(pick({ s: { now: false, start: false, rep: '' }, y: { rep: 'work', at: '09:30' } }, { ids: [], at: at(10, 30, 9) }, at(10, 30, 10))), ['y-1']);
 });
+test('同じドメインのほかのアプリと混ざらない：アプリのID、保存するものの名前、消すキャッシュ', async () => {
+  const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), rd = f => fs.readFileSync(path.join(root, f), 'utf8');
+  assert.equal(new URL(JSON.parse(rd('manifest.webmanifest')).id, 'https://example.github.io').pathname, '/team-calendar/');
+  const js = fs.readdirSync(path.join(root, 'js')).map(f => rd('js/' + f)).join('\n'); assert.doesNotMatch(js, /(local|session)Storage\.clear|caches\.|deleteDatabase|\.unregister\(/);
+  for (const m of js.matchAll(/localStorage\.\w+\(([^,)]+)/g)) assert.match(m[1], /^(ME_KEY|'team-calendar-)/);
+  const on = {}, gone = [], names = ['team-calendar-v0.0.1', 'task-clock-team-v1.7.2', 'tokei-v3', 'cy-v3'];
+  const caches = { keys: async () => [...names, cur], delete: async k => gone.push(k) }, cur = 'team-calendar-v' + /VER = '([^']+)'/.exec(rd('service-worker.js'))[1];
+  new Function('self', 'caches', 'location', rd('service-worker.js'))({ addEventListener: (k, f) => { on[k] = f; }, clients: { claim: async () => {} } }, caches, { origin: 'https://example.github.io' });
+  let p; on.activate({ waitUntil: x => { p = x; } }); await p; assert.deepEqual(gone, ['team-calendar-v0.0.1']);
+});
