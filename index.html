@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>休暇等カレンダー</title>
+<meta name="description" content="チームの休暇・出社・当番の予定を、共有フォルダで共有するエクセル風カレンダー">
+<meta name="theme-color" content="#217346">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/style.css">
+<script src="js/theme.js"></script>
+</head>
+<body>
+<header class="title">
+  <button data-cmd="undo" title="元に戻す（Ctrl+Z）">↶</button><button data-cmd="redo" title="やり直し（Ctrl+Y）">↷</button><i class="sep"></i><button data-cmd="back" title="前に見ていた所へ戻る（Alt+←）" aria-label="前に見ていた所へ戻る" disabled>←</button><button data-cmd="fwd" title="戻る前の所へ進む（Alt+→）" aria-label="戻る前の所へ進む" disabled>→</button>
+  <h1 id="title">休暇等カレンダー</h1>
+  <button class="demo-only full" data-cmd="story" hidden>あらすじ</button><button class="demo-only full" data-cmd="viewAs" hidden>立場を変える</button><button class="demo-only full" data-cmd="demoEmpty" hidden>空のチームで取り込みを試す</button><button class="demo-only full" data-cmd="demoConflict" hidden>競合を試す</button><button class="demo-only" data-cmd="endDemo" hidden>お試しを終わる</button><button id="install" hidden>アプリとしてインストール</button>
+</header>
+<nav class="ribtabs"><button data-rib="home" class="on">ホーム</button><button data-rib="view">表示</button><button data-rib="data">データ</button><button id="ribpin" data-cmd="ribbon" title="リボンをたたむ・出す（見出しのダブルクリック、Ctrl+F1）" aria-label="リボンをたたむ・出す">⌃</button></nav>
+<div class="ribbon">
+  <div id="rib-home">
+    <div class="grp"><div><button data-cmd="paste">貼り付け</button><button data-cmd="cut">切り取り</button><button data-cmd="copy">コピー</button></div><small>クリップボード</small></div>
+    <div class="grp wide"><div id="kinds"></div><small>区分（選んだ範囲に入れる）</small></div>
+    <div class="grp"><div><button data-cmd="clear" disabled>クリア</button><span class="cpy">となりへコピー<button data-cmd="copy-left" aria-label="左へコピー" disabled>←</button><button data-cmd="copy-right" aria-label="右へコピー" disabled>→</button><button data-cmd="copy-up" aria-label="上へコピー" disabled>↑</button><button data-cmd="copy-down" aria-label="下へコピー" disabled>↓</button></span></div><small>編集</small></div>
+    <div class="grp"><div><button data-cmd="furi">振休を設定</button><button data-cmd="duty" class="own-only">当番の交代</button></div><small>案内</small></div>
+  </div>
+  <div id="rib-view" hidden>
+    <div class="grp"><div><button data-cmd="prev" title="前の月">◀</button><input type="month" id="month" aria-label="表示する最初の月"><button data-cmd="next" title="次の月">▶</button><select id="span" aria-label="表示する期間"><option value="1">1か月</option><option value="2">2か月</option><option value="3">3か月</option><option value="6">6か月</option><option value="12">12か月</option></select><button data-cmd="today">今日へ</button></div><small>期間</small></div>
+    <div class="grp"><div><label><input type="checkbox" data-tgl="showDefault">空欄に既定の出社／テレを出す</label><label><input type="checkbox" data-tgl="showNote">自由記述</label><label title="マスに収まらない文字を折り返し、行を高くして全部見せます"><input type="checkbox" data-tgl="wrap">折り返して全体を表示</label><label><input type="checkbox" data-tgl="showTeam">班の既定の行</label><label><input type="checkbox" data-tgl="showSum">人数の行</label><label class="own-only"><input type="checkbox" data-tgl="showDuty">当番の行</label></div><small>表示する行</small></div>
+    <div class="grp"><div><button data-cmd="filter">表示する人…</button><label>名前<select id="names" title="この端末での、表の名前の出し方。表示名はメンバーシートで登録します"><option value="full">フルネーム</option><option value="last">苗字のみ</option><option value="disp">表示名（なければ苗字）</option></select></label></div><small>メンバー</small></div>
+    <div class="grp"><div><label>文字<input type="number" data-cell="fs" min="9" max="20"></label><label>日付の列幅<input type="number" data-cell="wc" min="36" max="200" step="4"></label><label>名前の列幅<input type="number" data-cell="wn" min="70" max="300" step="4"></label><button data-cmd="cellReset">標準に戻す</button></div><small>マスの大きさ（この端末）</small></div>
+    <div class="grp"><div><select id="theme" aria-label="テーマ"><option value="auto">端末に合わせる</option><option value="light">ライト</option><option value="middle">ミドル</option><option value="dark">ダーク</option></select></div><small>テーマ</small></div>
+  </div>
+  <div id="rib-data" hidden>
+    <div class="grp"><div><button data-cmd="reload" title="書き出しと読み込み（Ctrl+S）">書き出して読み込む</button><button data-cmd="folder">共有フォルダ…</button></div><small>共有</small></div>
+    <div class="grp own-only"><div><button data-cmd="import">取り込み（Excel・CSV）…</button><button data-cmd="export">書き出す（Excel・CSV）…</button></div><small>ファイル</small></div>
+    <div class="grp own-only"><div><button data-goset="set-bk">バックアップ…</button></div><small>保管</small></div>
+    <div class="grp"><div><button data-cmd="who">利用者…</button></div><small>この端末</small></div>
+  </div>
+</div>
+<div id="msgbar" hidden><b>⚠ 接続が必要です</b><span id="msgtext"></span><button data-cmd="connect">接続する</button></div>
+<div id="fbar"><span id="namebox">A1</span><i>fx</i><input id="fx" aria-label="数式バー" autocomplete="off" spellcheck="false"></div>
+<main>
+  <div id="gridbox"><div id="gridtop"></div><p id="grid-empty" class="none" hidden>表示する行がありません。「メンバー」シートで登録するか、「データ」タブからExcelを取り込んでください。</p>
+    <div id="scroll"><div id="inner"><table id="grid"></table><div id="next"><button class="edge" data-edge="next" tabindex="-1" title="次の月を表示します（「表示」タブの「期間」の ▶ と同じ）">▶</button></div><div id="sel"><i id="fill"></i></div><button id="dd" tabindex="-1" aria-label="候補を出す">▼</button><input id="ed" aria-label="セルの入力" autocomplete="off" spellcheck="false"></div></div></div>
+  <div id="view" hidden></div>
+</main>
+<nav id="tabs" role="tablist"></nav>
+<footer><span id="info"></span><span id="sync" role="status"></span><span class="zoom"><button data-cmd="zoomout" aria-label="縮小">－</button><input type="range" id="zoom" min="60" max="180" step="10" aria-label="表示倍率"><button data-cmd="zoomin" aria-label="拡大">＋</button><b id="zoomv">100%</b></span></footer>
+<div id="load" role="status"><div><i></i><b id="loadmsg">起動しています…</b><button id="loadskip" hidden>待たずに使う</button></div></div>
+<div id="pop" hidden></div><div id="menu" hidden></div><div id="tip" role="tooltip" hidden></div><div id="toasts" role="status" aria-live="polite"></div>
+<script src="js/util.js"></script><script src="js/crdt.js"></script><script src="js/store.js"></script><script src="js/logic.js"></script><script src="js/bundle.js"></script><script src="js/history.js"></script><script src="js/csvio.js"></script><script src="js/sync.js"></script><script src="js/grid.js"></script><script src="js/views.js"></script><script src="js/demo-story.js"></script><script src="js/demo.js"></script><script src="js/app.js"></script>
+</body>
+</html>
